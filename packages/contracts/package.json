@@ -1,0 +1,53 @@
+{
+  "name": "contracts",
+  "author": {
+    "name": "Ergod",
+    "email": "ergod@symplectic.link"
+  },
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "mud build",
+    "clean": "forge clean && rimraf src/codegen",
+    "fork:world-node:local": "anvil --base-fee 0 --block-time 2 --fork-url http://127.0.0.1:8546",
+    "test:world-node:local": "curl http://127.0.0.1:8545 -X POST -H \"Content-Type: application/json\" --data '{\"jsonrpc\":\"2.0\",\"method\":\"web3_clientVersion\",\"params\":[],\"id\":1}'",
+    "deploy:local": ". ./.env && pnpm run build && mud deploy --profile=local --worldAddress $WORLD_ADDRESS --alwaysRunPostDeploy",
+    "deploy:pyrope": ". ./.env && pnpm run build && mud deploy --profile=pyrope --alwaysRunPostDeploy --worldAddress $WORLD_ADDRESS",
+    "dev": ". ./.env && pnpm mud dev-contracts --rpc $RPC_URL --worldAddress $WORLD_ADDRESS --alwaysRunPostDeploy",
+    "lint": "pnpm run prettier && pnpm run solhint",
+    "prettier": "prettier --write 'src/**/*.sol'",
+    "solhint": "solhint --config ./.solhint.json 'src/**/*.sol' --fix",
+    "test": ". ./.env && forge test --fork-url $RPC_URL",
+    "test:dev": ". ./.env && forge test --watch --fork-url $RPC_URL",
+    "coverage": ". ./.env && forge coverage --ir-minimum --fork-url $RPC_URL",
+    "task-complete": ". ./.env && pnpm forge script ./script/Tasks/CompleteTask.s.sol:CompleteTask --broadcast --rpc-url $RPC_URL --chain-id $CHAIN_ID --sig \"run(address,uint256)\" $WORLD_ADDRESS",
+    "task-create": ". ./.env && pnpm forge script ./script/Tasks/CreateTask.s.sol:CreateTask --broadcast --rpc-url $RPC_URL --chain-id $CHAIN_ID --sig \"run(address,address,string,uint256)\" $WORLD_ADDRESS",
+    "task-update-assignee": ". ./.env && pnpm forge script ./script/Tasks/UpdateTaskAssignee.s.sol:UpdateTaskAssignee --broadcast --rpc-url $RPC_URL --chain-id $CHAIN_ID --sig \"run(address,uint256,address)\" $WORLD_ADDRESS",
+    "task-update-deadline": ". ./.env && pnpm forge script ./script/Tasks/UpdateTaskDeadline.s.sol:UpdateTaskDeadline --broadcast --rpc-url $RPC_URL --chain-id $CHAIN_ID --sig \"run(address,uint256,uint256)\" $WORLD_ADDRESS",
+    "task-update-description": ". ./.env && pnpm forge script ./script/Tasks/UpdateTaskDescription.s.sol:UpdateTaskDescription --broadcast --rpc-url $RPC_URL --chain-id $CHAIN_ID --sig \"run(address,uint256,string)\" $WORLD_ADDRESS"
+  },
+  "dependencies": {
+    "@eveworld/common-constants": "latest",
+    "@eveworld/smart-object-framework-v2": "latest",
+    "@eveworld/world-v2": "latest",
+    "@latticexyz/cli": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "@latticexyz/schema-type": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "@latticexyz/store": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "@latticexyz/world": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "@latticexyz/world-modules": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "i": "^0.3.7",
+    "npm": "^10.8.0"
+  },
+  "devDependencies": {
+    "@latticexyz/gas-report": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "@types/node": "^18.15.11",
+    "ds-test": "https://github.com/dapphub/ds-test.git#e282159d5170298eb2455a6c05280ab5a73a4ef0",
+    "forge-std": "https://github.com/foundry-rs/forge-std.git#74cfb77e308dd188d2f58864aaf44963ae6b88b1",
+    "prettier": "3.2.5",
+    "prettier-plugin-solidity": "1.1.3",
+    "solhint": "^3.3.7",
+    "solhint-config-mud": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7",
+    "solhint-plugin-mud": "2.2.15-main-ba5191c3d6f74b3c4982afd465cf449d23d70bb7"
+  }
+}

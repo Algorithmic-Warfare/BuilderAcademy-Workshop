@@ -1,0 +1,17 @@
+procs:
+  client:
+    cwd: packages/client
+    shell: pnpm dev
+  contracts:
+    cwd: packages/contracts
+    shell: pnpm dev
+  anvil:
+    cwd: packages/contracts
+    shell: pnpm fork:world-node:local
+  tests:
+    cwd: packages/contracts
+    shell: pnpm test
+  shell:
+    shell: "${SHELL-bash}"
+    cwd: .
+    stop: SIGKILL
