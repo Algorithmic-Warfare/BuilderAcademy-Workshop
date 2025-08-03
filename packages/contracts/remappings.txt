@@ -7,3 +7,4 @@ forge-std/=node_modules/forge-std/src/
 @scripts/=script/
 @tests/=test/
 @systems/=src/systems/
+@libraries/=src/codegen/systems/

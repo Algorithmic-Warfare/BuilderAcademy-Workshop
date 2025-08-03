@@ -1,31 +1,33 @@
 import { defineWorld } from "@latticexyz/world";
 
 export default defineWorld({
-  namespace: "TASK",
+  namespace: "WORKSHOP",
   systems: {
-    TaskSystem: {
-      name: "TaskSystem",
-      openAccess: true,
+    GateSystem: {
+      name: "GateSystem",
     },
   },
   codegen: {
     generateSystemLibraries: true,
   },
   tables: {
-    Tasklist: {
+    GlobalModerators: {
       schema: {
-        id: "uint256",
-        creator: "address",
-        assignee: "address",
-        deadline: "uint256",
-        timestamp: "uint256",
-        status: "TaskStatus",
-        description: "string",
+        moderators: "address[]",
       },
-      key: ["id"],
+      key: [],
     },
-  },
-  enums: {
-    TaskStatus: ["OPEN", "CLOSED"],
+    GlobalTribeWhitelist: {
+      schema: {
+        tribeIds: "uint256[]",
+      },
+      key: [],
+    },
+    GlobalCharacterWhitelist: {
+      schema: {
+        characterAddresses: "address[]",
+      },
+      key: [],
+    },
   },
 });

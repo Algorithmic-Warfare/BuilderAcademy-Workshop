@@ -18,7 +18,7 @@ import { IWorld } from "../src/codegen/world/IWorld.sol";
 import { StoreSwitch } from "@latticexyz/store/src/StoreSwitch.sol";
 
 contract SetupTest is MudTest {
-  IWorld taskWorld;
+  IWorld localWorld;
 
   /**
    * Sets up the testing environment for MUD interactions.
@@ -39,6 +39,6 @@ contract SetupTest is MudTest {
     StoreSwitch.setStoreAddress(worldAddress);
 
     // Setup to use MUD system calls in the following tests.
-    taskWorld = IWorld(worldAddress);
+    localWorld = IWorld(worldAddress);
   }
 }
