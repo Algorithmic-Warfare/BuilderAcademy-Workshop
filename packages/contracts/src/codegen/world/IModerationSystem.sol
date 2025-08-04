@@ -26,4 +26,16 @@ interface IModerationSystem {
   function WORKSHOP__isCharacterWhitelisted(address characterAddress) external view returns (bool);
 
   function WORKSHOP__isTribeWhitelisted(uint256 tribeId) external view returns (bool);
+
+  function WORKSHOP__addBlacklistedCharacter(address characterAddress) external;
+
+  function WORKSHOP__removeBlacklistedCharacter(address characterAddress) external;
+
+  function WORKSHOP__addGlobalBlacklistedTribe(uint256 tribeId) external;
+
+  function WORKSHOP__removeGlobalBlacklistTribe(uint256 tribeId) external;
+
+  function WORKSHOP__isTribeBlacklisted(uint256 tribeId) external view returns (bool);
+
+  function WORKSHOP__isCharacterBlacklisted(address characterAddress) external view returns (bool);
 }

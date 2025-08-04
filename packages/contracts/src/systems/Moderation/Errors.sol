@@ -11,3 +11,8 @@ library WhitelistErrors {
   error NotWhitelisted(address account);
   error AlreadyWhitelisted(address account);
 }
+
+library BlacklistErrors {
+  error AlreadyBlacklisted();
+  error NotBlacklisted();
+}

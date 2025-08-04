@@ -72,6 +72,30 @@ library ModerationSystemLib {
     return CallWrapper(self.toResourceId(), address(0)).isTribeWhitelisted(tribeId);
   }
 
+  function addBlacklistedCharacter(ModerationSystemType self, address characterAddress) internal {
+    return CallWrapper(self.toResourceId(), address(0)).addBlacklistedCharacter(characterAddress);
+  }
+
+  function removeBlacklistedCharacter(ModerationSystemType self, address characterAddress) internal {
+    return CallWrapper(self.toResourceId(), address(0)).removeBlacklistedCharacter(characterAddress);
+  }
+
+  function addGlobalBlacklistedTribe(ModerationSystemType self, uint256 tribeId) internal {
+    return CallWrapper(self.toResourceId(), address(0)).addGlobalBlacklistedTribe(tribeId);
+  }
+
+  function removeGlobalBlacklistTribe(ModerationSystemType self, uint256 tribeId) internal {
+    return CallWrapper(self.toResourceId(), address(0)).removeGlobalBlacklistTribe(tribeId);
+  }
+
+  function isTribeBlacklisted(ModerationSystemType self, uint256 tribeId) internal view returns (bool) {
+    return CallWrapper(self.toResourceId(), address(0)).isTribeBlacklisted(tribeId);
+  }
+
+  function isCharacterBlacklisted(ModerationSystemType self, address characterAddress) internal view returns (bool) {
+    return CallWrapper(self.toResourceId(), address(0)).isCharacterBlacklisted(characterAddress);
+  }
+
   function addGlobalModerator(CallWrapper memory self, address newModerator) internal {
     // if the contract calling this function is a root system, it should use `callAsRoot`
     if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
@@ -189,6 +213,85 @@ library ModerationSystemLib {
     return abi.decode(result, (bool));
   }
 
+  function addBlacklistedCharacter(CallWrapper memory self, address characterAddress) internal {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(
+      _addBlacklistedCharacter_address.addBlacklistedCharacter,
+      (characterAddress)
+    );
+    self.from == address(0)
+      ? _world().call(self.systemId, systemCall)
+      : _world().callFrom(self.from, self.systemId, systemCall);
+  }
+
+  function removeBlacklistedCharacter(CallWrapper memory self, address characterAddress) internal {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(
+      _removeBlacklistedCharacter_address.removeBlacklistedCharacter,
+      (characterAddress)
+    );
+    self.from == address(0)
+      ? _world().call(self.systemId, systemCall)
+      : _world().callFrom(self.from, self.systemId, systemCall);
+  }
+
+  function addGlobalBlacklistedTribe(CallWrapper memory self, uint256 tribeId) internal {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(_addGlobalBlacklistedTribe_uint256.addGlobalBlacklistedTribe, (tribeId));
+    self.from == address(0)
+      ? _world().call(self.systemId, systemCall)
+      : _world().callFrom(self.from, self.systemId, systemCall);
+  }
+
+  function removeGlobalBlacklistTribe(CallWrapper memory self, uint256 tribeId) internal {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(_removeGlobalBlacklistTribe_uint256.removeGlobalBlacklistTribe, (tribeId));
+    self.from == address(0)
+      ? _world().call(self.systemId, systemCall)
+      : _world().callFrom(self.from, self.systemId, systemCall);
+  }
+
+  function isTribeBlacklisted(CallWrapper memory self, uint256 tribeId) internal view returns (bool) {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(_isTribeBlacklisted_uint256.isTribeBlacklisted, (tribeId));
+    bytes memory worldCall = self.from == address(0)
+      ? abi.encodeCall(IWorldCall.call, (self.systemId, systemCall))
+      : abi.encodeCall(IWorldCall.callFrom, (self.from, self.systemId, systemCall));
+    (bool success, bytes memory returnData) = address(_world()).staticcall(worldCall);
+    if (!success) revertWithBytes(returnData);
+
+    bytes memory result = abi.decode(returnData, (bytes));
+    return abi.decode(result, (bool));
+  }
+
+  function isCharacterBlacklisted(CallWrapper memory self, address characterAddress) internal view returns (bool) {
+    // if the contract calling this function is a root system, it should use `callAsRoot`
+    if (address(_world()) == address(this)) revert ModerationSystemLib_CallingFromRootSystem();
+
+    bytes memory systemCall = abi.encodeCall(
+      _isCharacterBlacklisted_address.isCharacterBlacklisted,
+      (characterAddress)
+    );
+    bytes memory worldCall = self.from == address(0)
+      ? abi.encodeCall(IWorldCall.call, (self.systemId, systemCall))
+      : abi.encodeCall(IWorldCall.callFrom, (self.from, self.systemId, systemCall));
+    (bool success, bytes memory returnData) = address(_world()).staticcall(worldCall);
+    if (!success) revertWithBytes(returnData);
+
+    bytes memory result = abi.decode(returnData, (bytes));
+    return abi.decode(result, (bool));
+  }
+
   function addGlobalModerator(RootCallWrapper memory self, address newModerator) internal {
     bytes memory systemCall = abi.encodeCall(_addGlobalModerator_address.addGlobalModerator, (newModerator));
     SystemCall.callWithHooksOrRevert(self.from, self.systemId, systemCall, msg.value);
@@ -247,6 +350,49 @@ library ModerationSystemLib {
 
   function isTribeWhitelisted(RootCallWrapper memory self, uint256 tribeId) internal view returns (bool) {
     bytes memory systemCall = abi.encodeCall(_isTribeWhitelisted_uint256.isTribeWhitelisted, (tribeId));
+
+    bytes memory result = SystemCall.staticcallOrRevert(self.from, self.systemId, systemCall);
+    return abi.decode(result, (bool));
+  }
+
+  function addBlacklistedCharacter(RootCallWrapper memory self, address characterAddress) internal {
+    bytes memory systemCall = abi.encodeCall(
+      _addBlacklistedCharacter_address.addBlacklistedCharacter,
+      (characterAddress)
+    );
+    SystemCall.callWithHooksOrRevert(self.from, self.systemId, systemCall, msg.value);
+  }
+
+  function removeBlacklistedCharacter(RootCallWrapper memory self, address characterAddress) internal {
+    bytes memory systemCall = abi.encodeCall(
+      _removeBlacklistedCharacter_address.removeBlacklistedCharacter,
+      (characterAddress)
+    );
+    SystemCall.callWithHooksOrRevert(self.from, self.systemId, systemCall, msg.value);
+  }
+
+  function addGlobalBlacklistedTribe(RootCallWrapper memory self, uint256 tribeId) internal {
+    bytes memory systemCall = abi.encodeCall(_addGlobalBlacklistedTribe_uint256.addGlobalBlacklistedTribe, (tribeId));
+    SystemCall.callWithHooksOrRevert(self.from, self.systemId, systemCall, msg.value);
+  }
+
+  function removeGlobalBlacklistTribe(RootCallWrapper memory self, uint256 tribeId) internal {
+    bytes memory systemCall = abi.encodeCall(_removeGlobalBlacklistTribe_uint256.removeGlobalBlacklistTribe, (tribeId));
+    SystemCall.callWithHooksOrRevert(self.from, self.systemId, systemCall, msg.value);
+  }
+
+  function isTribeBlacklisted(RootCallWrapper memory self, uint256 tribeId) internal view returns (bool) {
+    bytes memory systemCall = abi.encodeCall(_isTribeBlacklisted_uint256.isTribeBlacklisted, (tribeId));
+
+    bytes memory result = SystemCall.staticcallOrRevert(self.from, self.systemId, systemCall);
+    return abi.decode(result, (bool));
+  }
+
+  function isCharacterBlacklisted(RootCallWrapper memory self, address characterAddress) internal view returns (bool) {
+    bytes memory systemCall = abi.encodeCall(
+      _isCharacterBlacklisted_address.isCharacterBlacklisted,
+      (characterAddress)
+    );
 
     bytes memory result = SystemCall.staticcallOrRevert(self.from, self.systemId, systemCall);
     return abi.decode(result, (bool));
@@ -324,6 +470,30 @@ interface _isCharacterWhitelisted_address {
 
 interface _isTribeWhitelisted_uint256 {
   function isTribeWhitelisted(uint256 tribeId) external;
+}
+
+interface _addBlacklistedCharacter_address {
+  function addBlacklistedCharacter(address characterAddress) external;
+}
+
+interface _removeBlacklistedCharacter_address {
+  function removeBlacklistedCharacter(address characterAddress) external;
+}
+
+interface _addGlobalBlacklistedTribe_uint256 {
+  function addGlobalBlacklistedTribe(uint256 tribeId) external;
+}
+
+interface _removeGlobalBlacklistTribe_uint256 {
+  function removeGlobalBlacklistTribe(uint256 tribeId) external;
+}
+
+interface _isTribeBlacklisted_uint256 {
+  function isTribeBlacklisted(uint256 tribeId) external;
+}
+
+interface _isCharacterBlacklisted_address {
+  function isCharacterBlacklisted(address characterAddress) external;
 }
 
 using ModerationSystemLib for ModerationSystemType global;

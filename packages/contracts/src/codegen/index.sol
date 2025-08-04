@@ -5,4 +5,6 @@ pragma solidity >=0.8.24;
 
 import { GlobalModerators } from "./tables/GlobalModerators.sol";
 import { GlobalTribeWhitelist } from "./tables/GlobalTribeWhitelist.sol";
+import { GlobalTribeBlacklist } from "./tables/GlobalTribeBlacklist.sol";
+import { GlobalCharacterBlacklist } from "./tables/GlobalCharacterBlacklist.sol";
 import { GlobalCharacterWhitelist } from "./tables/GlobalCharacterWhitelist.sol";

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity >=0.8.24;
 
-// Eveworld imports
-import { GlobalModerators, GlobalTribeWhitelist, GlobalCharacterWhitelist } from "@store/index.sol";
+import { GlobalModerators, GlobalTribeWhitelist, GlobalCharacterWhitelist, GlobalTribeBlacklist, GlobalCharacterBlacklist } from "@store/index.sol";
 
 // MUD imports
 import { ResourceId } from "@latticexyz/world/src/WorldResourceId.sol";
@@ -234,6 +233,146 @@ contract ModerationSystem is System {
     uint256[] memory whitelistedTribes = GlobalTribeWhitelist.get();
     for (uint256 i = 0; i < whitelistedTribes.length; i++) {
       if (whitelistedTribes[i] == tribeId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * @notice Adds a character to the global blacklist
+   * @param characterAddress Address of the character to blacklist
+   * @dev Checks if the character is already blacklisted to prevent duplicates
+   */
+  function addBlacklistedCharacter(address characterAddress) public onlyGlobalModerators {
+    address[] memory blacklistedCharacters = GlobalCharacterBlacklist.get();
+
+    // Check if the address already exists
+    for (uint256 i = 0; i < blacklistedCharacters.length; i++) {
+      if (blacklistedCharacters[i] == characterAddress) {
+        return; // Address already exists, do not add anything
+      }
+    }
+
+    // Add the new blacklisted character address
+    address[] memory newBlacklistedCharacters = new address[](blacklistedCharacters.length + 1);
+    for (uint256 i = 0; i < blacklistedCharacters.length; i++) {
+      newBlacklistedCharacters[i] = blacklistedCharacters[i];
+    }
+    newBlacklistedCharacters[blacklistedCharacters.length] = characterAddress;
+    GlobalCharacterBlacklist.set(newBlacklistedCharacters);
+  }
+
+  /**
+   * @notice Removes a character from the global blacklist
+   * @param characterAddress Address of the character to remove from blacklist
+   * @dev Checks if the character exists in the blacklist before removing
+   */
+  function removeBlacklistedCharacter(address characterAddress) public onlyGlobalModerators {
+    address[] memory blacklistedCharacters = GlobalCharacterBlacklist.get();
+    address[] memory newBlacklistedCharacters = new address[](blacklistedCharacters.length - 1);
+
+    bool characterExists = false;
+    // Check if the character address exists in the list
+    for (uint256 i = 0; i < blacklistedCharacters.length; i++) {
+      if (blacklistedCharacters[i] == characterAddress) {
+        characterExists = true; // Character address exists, proceed to remove
+      }
+    }
+
+    if (!characterExists) {
+      return;
+    }
+
+    uint256 newIndex = 0;
+    for (uint256 i = 0; i < blacklistedCharacters.length; i++) {
+      if (characterAddress != blacklistedCharacters[i]) {
+        newBlacklistedCharacters[newIndex] = blacklistedCharacters[i];
+        newIndex++;
+      }
+    }
+    GlobalCharacterBlacklist.set(newBlacklistedCharacters);
+  }
+
+  /**
+   * @notice Adds a tribe to the global blacklist
+   * @param tribeId ID of the tribe to blacklist
+   * @dev Checks if the tribe is already blacklisted to prevent duplicates
+   */
+  function addGlobalBlacklistedTribe(uint256 tribeId) public onlyGlobalModerators {
+    uint256[] memory blacklistedTribes = GlobalTribeBlacklist.get();
+
+    // Check if the tribeId already exists
+    for (uint256 i = 0; i < blacklistedTribes.length; i++) {
+      if (blacklistedTribes[i] == tribeId) {
+        return; // TribeId already exists, do not add anything
+      }
+    }
+
+    // Add the new blacklisted tribeId
+    uint256[] memory newBlacklistedTribes = new uint256[](blacklistedTribes.length + 1);
+    for (uint256 i = 0; i < blacklistedTribes.length; i++) {
+      newBlacklistedTribes[i] = blacklistedTribes[i];
+    }
+    newBlacklistedTribes[blacklistedTribes.length] = tribeId;
+    GlobalTribeBlacklist.set(newBlacklistedTribes);
+  }
+
+  /**
+   * @notice Removes a tribe from the global blacklist
+   * @param tribeId ID of the tribe to remove from blacklist
+   * @dev Checks if the tribe exists in the blacklist before removing
+   */
+  function removeGlobalBlacklistTribe(uint256 tribeId) public onlyGlobalModerators {
+    uint256[] memory blacklistedTribes = GlobalTribeBlacklist.get();
+    uint256[] memory newBlacklistedTribes = new uint256[](blacklistedTribes.length - 1);
+
+    bool tribeExists = false;
+    // Check if the tribeId exists in the list
+    for (uint256 i = 0; i < blacklistedTribes.length; i++) {
+      if (blacklistedTribes[i] == tribeId) {
+        tribeExists = true; // TribeId exists, proceed to remove
+      }
+    }
+
+    if (!tribeExists) {
+      return;
+    }
+
+    uint256 newIndex = 0;
+    for (uint256 i = 0; i < blacklistedTribes.length; i++) {
+      if (tribeId != blacklistedTribes[i]) {
+        newBlacklistedTribes[newIndex] = blacklistedTribes[i];
+        newIndex++;
+      }
+    }
+    GlobalTribeBlacklist.set(newBlacklistedTribes);
+  }
+
+  /**
+   * @notice Checks if a tribe is blacklisted
+   * @param tribeId ID of the tribe to check
+   * @return isBlacklisted True if the tribe is blacklisted, false otherwise
+   */
+  function isTribeBlacklisted(uint256 tribeId) public view returns (bool) {
+    uint256[] memory blacklistedTribes = GlobalTribeBlacklist.get();
+    for (uint256 i = 0; i < blacklistedTribes.length; i++) {
+      if (blacklistedTribes[i] == tribeId) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * @notice Checks if a character is blacklisted
+   * @param characterAddress Address of the character to check
+   * @return isBlacklisted True if the character is blacklisted, false otherwise
+   */
+  function isCharacterBlacklisted(address characterAddress) public view returns (bool) {
+    address[] memory blacklistedCharacters = GlobalCharacterBlacklist.get();
+    for (uint256 i = 0; i < blacklistedCharacters.length; i++) {
+      if (blacklistedCharacters[i] == characterAddress) {
         return true;
       }
     }
